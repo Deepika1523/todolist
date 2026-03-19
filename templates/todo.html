@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Modern todo list application for managing your daily tasks">
+    <title>TaskFlow - Modern To-Do List</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-1: #fff3f0;
+            --bg-2: #f7f0ff;
+            --ink: #2b2440;
+            --accent: #ff6b8a;
+            --accent-2: #ffb86b;
+            --card: #ffffff;
+            --ring: rgba(255, 107, 138, 0.25);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--ink);
+            background:
+                radial-gradient(1200px 800px at 10% 0%, var(--bg-2), transparent 60%),
+                radial-gradient(900px 600px at 90% 20%, var(--bg-1), transparent 55%),
+                linear-gradient(160deg, #fff8f7 0%, #fef1ff 100%);
+            font-family: "Baloo 2", "Trebuchet MS", "Segoe UI", sans-serif;
+            display: grid;
+            place-items: center;
+            padding: 32px 16px 64px;
+        }
+
+        .wrap {
+            width: min(720px, 100%);
+            background: var(--card);
+            border-radius: 28px;
+            padding: 28px 28px 22px;
+            box-shadow: 0 25px 60px rgba(43, 36, 64, 0.12);
+            border: 2px solid #fff;
+            position: relative;
+            overflow: hidden;
+            animation: pop-in 550ms ease-out;
+        }
+
+        .wrap::before {
+            content: "";
+            position: absolute;
+            inset: -40% 60% auto -40%;
+            height: 220px;
+            border-radius: 999px;
+            background: linear-gradient(120deg, rgba(255, 184, 107, 0.35), rgba(255, 107, 138, 0.15));
+            filter: blur(0.5px);
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .badge {
+            background: linear-gradient(120deg, var(--accent), var(--accent-2));
+            color: #fff;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 13px;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(28px, 4vw, 40px);
+            line-height: 1.1;
+        }
+
+        .subtitle {
+            margin: 6px 0 0;
+            color: #6a5d8e;
+            font-size: 15px;
+        }
+
+        form {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin: 18px 0 22px;
+            padding: 16px;
+            background: #fff7fb;
+            border-radius: 20px;
+            border: 1px dashed #f3c7d7;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #6a5d8e;
+        }
+
+        input {
+            width: 100%;
+            border: 2px solid #f0d6e5;
+            border-radius: 14px;
+            padding: 12px 14px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            background: #fff;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px var(--ring);
+        }
+
+        button {
+            justify-self: start;
+            border: none;
+            border-radius: 999px;
+            padding: 10px 18px;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(120deg, var(--accent), var(--accent-2));
+            box-shadow: 0 12px 24px rgba(255, 107, 138, 0.35);
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-1px) scale(1.01);
+            box-shadow: 0 14px 28px rgba(255, 107, 138, 0.45);
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 4px 0 0;
+        }
+
+        .pill {
+            text-decoration: none;
+            color: #6a5d8e;
+            font-weight: 700;
+            font-size: 13px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid #f3c7d7;
+            background: #fff7fb;
+            transition: transform 0.15s ease, box-shadow 0.2s ease, color 0.2s ease;
+        }
+
+        .pill:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(255, 107, 138, 0.2);
+        }
+
+        .pill.active {
+            color: #fff;
+            border-color: transparent;
+            background: linear-gradient(120deg, var(--accent), var(--accent-2));
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            gap: 10px;
+        }
+
+        li {
+            padding: 12px 14px;
+            border-radius: 16px;
+            background: #fff;
+            border: 1px solid #f3e3ef;
+            box-shadow: 0 8px 20px rgba(43, 36, 64, 0.08);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slide-up 400ms ease both;
+        }
+
+        li.done {
+            background: #f7f3ff;
+            border-color: #eadcf8;
+            opacity: 0.9;
+        }
+
+        li::before {
+            content: "";
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: linear-gradient(120deg, var(--accent), var(--accent-2));
+            box-shadow: 0 0 0 4px rgba(255, 184, 107, 0.2);
+            flex: 0 0 auto;
+        }
+
+        li.done::before {
+            background: linear-gradient(120deg, #7ed957, #fbd061);
+        }
+
+        .toggle-form, .delete-form {
+            margin: 0;
+        }
+
+        .check {
+            width: 26px;
+            height: 26px;
+            border-radius: 10px;
+            border: 2px solid #f0d6e5;
+            background: #fff;
+            cursor: pointer;
+            position: relative;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+            padding: 0;
+            box-shadow: none;
+        }
+
+        .check:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px rgba(255, 107, 138, 0.2);
+        }
+
+        li.done .check {
+            border-color: #7ed957;
+            background: #eafff1;
+        }
+
+        li.done .check::after {
+            content: "";
+            position: absolute;
+            inset: 6px 5px 7px 9px;
+            border-right: 3px solid #4da733;
+            border-bottom: 3px solid #4da733;
+            transform: rotate(38deg);
+        }
+
+        .delete-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            border: none;
+            background: #ffe8ec;
+            color: #ff3d5c;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            padding: 0;
+            box-shadow: none;
+            margin-left: auto;
+        }
+
+        .delete-btn:hover {
+            transform: translateY(-1px) scale(1.05);
+            background: #ff3d5c;
+            color: #fff;
+            box-shadow: 0 6px 14px rgba(255, 61, 92, 0.3);
+        }
+
+        .task-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .task-title {
+            font-weight: 700;
+            word-wrap: break-word;
+        }
+
+        .task-desc {
+            font-size: 13px;
+            color: #6a5d8e;
+            word-wrap: break-word;
+        }
+
+        .status {
+            font-size: 12px;
+            font-weight: 700;
+            color: #4da733;
+            background: #eafff1;
+            padding: 4px 10px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .empty {
+            text-align: center;
+            color: #7d6aa6;
+            background: #fff7fb;
+            border: 1px dashed #f3c7d7;
+            box-shadow: none;
+        }
+
+        @keyframes pop-in {
+            from { transform: translateY(12px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes slide-up {
+            from { transform: translateY(6px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @media (min-width: 640px) {
+            form {
+                grid-template-columns: 1fr 1fr auto;
+                align-items: end;
+            }
+
+            button {
+                height: 44px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <header>
+            <span class="badge">Sprinkles</span>
+            <div>
+                <h1>To-Do List</h1>
+                <p class="subtitle">Tiny plans, big sparkle. Add what you want to finish today.</p>
+                <div class="filters">
+                    <a class="pill {% if current_filter == 'all' %}active{% endif %}" href="/">
+                        All ({{ counts.all }})
+                    </a>
+                    <a class="pill {% if current_filter == 'active' %}active{% endif %}" href="/?filter=active">
+                        Active ({{ counts.active }})
+                    </a>
+                    <a class="pill {% if current_filter == 'done' %}active{% endif %}" href="/?filter=done">
+                        Done ({{ counts.done }})
+                    </a>
+                </div>
+            </div>
+        </header>
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create">
+            <div>
+                <label for="title">Title</label>
+                <input id="title" type="text" name="title" placeholder="Write a cute task" required>
+            </div>
+            <div>
+                <label for="description">Description</label>
+                <input id="description" type="text" name="description" placeholder="Optional note">
+            </div>
+            <button type="submit">Add Task</button>
+        </form>
+        <ul>
+            {% for task in tasks %}
+                <li class="{% if task.completed %}done{% endif %}">
+                    <form method="POST" class="toggle-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="toggle">
+                        <input type="hidden" name="task_id" value="{{ task.id }}">
+                        <input type="hidden" name="current_filter" value="{{ current_filter }}">
+                        <button class="check" type="submit" aria-label="Toggle completion"></button>
+                    </form>
+                    <div class="task-text">
+                        <span class="task-title">{{ task.title }}</span>
+                        {% if task.description %}
+                            <span class="task-desc">{{ task.description }}</span>
+                        {% endif %}
+                    </div>
+                    {% if task.completed %}
+                        <span class="status">Done</span>
+                    {% endif %}
+                    <form method="POST" class="delete-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="task_id" value="{{ task.id }}">
+                        <input type="hidden" name="current_filter" value="{{ current_filter }}">
+                        <button class="delete-btn" type="submit" aria-label="Delete task">✕</button>
+                    </form>
+                </li>
+            {% empty %}
+                <li class="empty">No tasks here yet. Add one and watch it sparkle!</li>
+            {% endfor %}
+        </ul>
+    </div>
+</body>
+</html>
